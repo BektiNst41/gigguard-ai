@@ -1,0 +1,15 @@
+{
+  "name": "gigguard-ai-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "GigGuard AI - Autonomous Gig Scope & Milestone Guard Agent",
+  "scripts": {
+    "dev": "concurrently --kill-others-on-fail -n \"BE,FE\" -c \"cyan,magenta\" \"npm --prefix backend run dev\" \"npm --prefix frontend run dev\"",
+    "dev:be": "npm --prefix backend run dev",
+    "dev:fe": "npm --prefix frontend run dev",
+    "install:all": "npm install && npm --prefix backend install && npm --prefix frontend install"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0"
+  }
+}

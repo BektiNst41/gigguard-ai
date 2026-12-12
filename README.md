@@ -25,18 +25,15 @@
 Salin file `backend/.env.example` menjadi `backend/.env` dan lengkapi seluruh kredensial layanan yang tercantum.
 
 ## 5. Getting Started
-### Backend Core (Express.js)
+### Menjalankan Backend & Frontend Sekaligus (1 Terminal dari Root)
 ```bash
-cd backend
-npm install
+npm run install:all
 npm run dev
 ```
-### Frontend (Next.js)
-```bash
-cd frontend
-npm install
-npm run dev
-```
+
+### Menjalankan Secara Terpisah (Opsional)
+- **Backend Core (Express.js — Port 8000):** `npm run dev:be`
+- **Frontend (Next.js — Port 3000):** `npm run dev:fe`
 
 ## 6. Usage Example
 1. Klik **"Coba Live Demo (1-Klik)"** pada halaman utama untuk membuat sesi demo terisolasi.
