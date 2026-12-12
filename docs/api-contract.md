@@ -1,5 +1,6 @@
 # Kontrak JSON API — GigGuard AI
 Base URL: `http://localhost:8000/api`
+Mekanisme Live Log Agen: **HTTP Polling setiap 1,5–2 detik** ke `GET /api/agent-runs/:runId/logs` (berhenti otomatis jika `status` bukan `RUNNING`).
 
 ---
 
@@ -21,7 +22,6 @@ Membuat sesi demo terisolasi dengan 2 proyek *seed* (1 proyek `ACTIVE` siap uji 
 ```
 
 ### `POST /demo/reset`
-Mengembalikan seluruh data sesi demo aktif ke kondisi awal.
 - **Request Body:** `{ "demo_session_id": "sess_9f8e7d6c5b4a" }`
 - **Response `200 OK`:** `{ "status": "success", "message": "Data sesi demo berhasil di-reset." }`
 
@@ -29,7 +29,7 @@ Mengembalikan seluruh data sesi demo aktif ke kondisi awal.
 
 ## 2. Rate Card & Proyek
 ### `GET /rate-card` | `POST /rate-card` | `PUT /rate-card/:id` | `DELETE /rate-card/:id`
-- **Sample Item (`GET /rate-card`):**
+- **Sample Response (`GET /rate-card`):**
 ```json
 {
   "data": [
@@ -41,21 +41,12 @@ Mengembalikan seluruh data sesi demo aktif ke kondisi awal.
       "unit_price_idr": 1250000,
       "default_hours": 10,
       "description": "Desain UI & slicing HTML/CSS/Next.js responsif"
-    },
-    {
-      "id": "rc-02",
-      "category": "WEB_DEV",
-      "service_name": "Modul Katalog & Integrasi Ongkir/Payment",
-      "unit_type": "DELIVERABLE",
-      "unit_price_idr": 2500000,
-      "default_hours": 20,
-      "description": "Fitur keranjang, hitung ongkir otomatis, & checkout"
     }
   ]
 }
 ```
 
-### `POST /projects` | `GET /projects` | `GET /projects/:id`
+### `POST /projects` | `GET /projects`
 - **Request `POST /projects`:**
 ```json
 {
@@ -67,71 +58,204 @@ Mengembalikan seluruh data sesi demo aktif ke kondisi awal.
 }
 ```
 
+### `GET /projects/:id` *(Endpoint Kritis 1 — Workspace Proyek)*
+```json
+{
+  "project": {
+    "id": "proj-001",
+    "title": "Website Company Profile & Menu Kopi",
+    "client_name": "Nadia Kusuma",
+    "client_email": "nadia.demo@kulinernusantara.id",
+    "client_company": "Kopi Nusantara Sintetis",
+    "raw_brief_text": "Halo Mas Raka, mau bikin web company profile 4 halaman...",
+    "status": "ACTIVE",
+    "total_value_idr": 5000000,
+    "max_revisions": 2,
+    "used_revisions": 1,
+    "client_portal_token": "tok_nadia_98a7b6c5",
+    "sow_accepted_at": "2026-12-15T10:30:00Z",
+    "sow_accepted_by": "Nadia Kusuma",
+    "created_at": "2026-12-14T08:00:00Z"
+  },
+  "clauses": [
+    {
+      "id": "cl-01",
+      "clause_code": "SC-01",
+      "clause_type": "IN_SCOPE",
+      "title": "4 Halaman Website Statis",
+      "description": "Home, Tentang Kami, Menu Kopi, dan Kontak",
+      "quantity": 4,
+      "subtotal_idr": 5000000,
+      "source_type": "INITIAL_SOW",
+      "is_active": true,
+      "version": 1
+    }
+  ],
+  "milestones": [
+    {
+      "id": "ms-01",
+      "sequence_no": 1,
+      "title": "DP & Wireframe",
+      "deliverable_desc": "Desain UI Figma 4 halaman",
+      "due_date": "2026-12-20",
+      "percentage": 50.0,
+      "amount_idr": 2500000,
+      "status": "PAID",
+      "deliverable_url": "[https://figma.com/file/demo-kopi](https://figma.com/file/demo-kopi)",
+      "approved_at": "2026-12-19T14:00:00Z"
+    }
+  ],
+  "change_requests": [
+    {
+      "id": "cr-201",
+      "source": "WHATSAPP_PASTE",
+      "raw_message": "Mas Raka, sekalian tambahin halaman katalog & cek ongkir ya.",
+      "status": "AWAITING_HITL",
+      "created_at": "2026-12-21T09:15:00Z",
+      "scope_audit": {
+        "id": "sa-201",
+        "verdict": "OUT_OF_SCOPE",
+        "confidence_score": 0.965,
+        "matched_clause_codes": ["SC-01", "SC-02"],
+        "reasoning_summary": "Fitur katalog dinamis & ongkir di luar kesepakatan 4 halaman statis.",
+        "diff_payload": {
+          "agreed_scope": "4 halaman statis (Home, Tentang, Menu, Kontak)",
+          "requested_addition": "Halaman katalog produk + integrasi cek ongkir otomatis"
+        },
+        "recommended_fee_idr": 2500000,
+        "recommended_extra_days": 4,
+        "human_decision": null,
+        "final_fee_idr": null
+      }
+    }
+  ],
+  "invoices": [
+    {
+      "id": "inv-01",
+      "milestone_id": "ms-01",
+      "change_request_id": null,
+      "invoice_number": "INV-202612-001",
+      "invoice_type": "DEPOSIT",
+      "amount_idr": 2500000,
+      "status": "PAID",
+      "due_date": "2026-12-17",
+      "pg_provider": "MIDTRANS_SANDBOX",
+      "payment_link_url": "[https://app.sandbox.midtrans.com/payment-links/demo-001](https://app.sandbox.midtrans.com/payment-links/demo-001)",
+      "paid_at": "2026-12-15T11:00:00Z"
+    }
+  ],
+  "documents": [
+    {
+      "id": "doc-01",
+      "doc_type": "SOW_PDF",
+      "version": 1,
+      "file_name": "SOW_Website_Kopi_Nusantara_v1.pdf",
+      "storage_url": "http://localhost:8000/storage/SOW_Website_Kopi_Nusantara_v1.pdf",
+      "created_at": "2026-12-15T09:00:00Z"
+    }
+  ],
+  "active_agent_run": {
+    "id": "run-201",
+    "workflow_type": "SCOPE_DRIFT_AUDIT",
+    "status": "PAUSED_FOR_HITL"
+  }
+}
+```
+
 ---
 
 ## 3. Agent Workflows & HITL Control
 ### `POST /projects/:id/agents/brief-to-sow`
 Menjalankan Graf 1 (`BRIEF_TO_SOW`) hingga berhenti di **HITL Gate 1** (`GATE_1_SOW_APPROVAL`).
-- **Response `200 OK`:**
-```json
-{
-  "agent_run_id": "run-101",
-  "status": "PAUSED_FOR_HITL",
-  "approval_task": {
-    "id": "apr-101",
-    "gate_type": "GATE_1_SOW_APPROVAL",
-    "status": "PENDING",
-    "proposed_payload": {
-      "total_value_idr": 5000000,
-      "max_revisions": 2,
-      "clauses": [
-        { "clause_code": "SC-01", "clause_type": "IN_SCOPE", "title": "4 Halaman Statis", "description": "Home, Tentang, Menu, Kontak", "subtotal_idr": 5000000 },
-        { "clause_code": "SC-02", "clause_type": "OUT_OF_SCOPE", "title": "Pengecualian Fitur Dinamis", "description": "Tidak termasuk sistem keranjang belanja, hitung ongkir, atau CMS admin", "subtotal_idr": 0 },
-        { "clause_code": "REV-01", "clause_type": "REVISION_RULE", "title": "Batas Revisi", "description": "Maksimal 2 kali revisi minor tata letak/teks", "subtotal_idr": 0 }
-      ],
-      "milestones": [
-        { "sequence_no": 1, "title": "DP & Wireframe", "due_date": "2026-12-20", "percentage": 50, "amount_idr": 2500000 },
-        { "sequence_no": 2, "title": "Serah Terima Final", "due_date": "2026-12-27", "percentage": 50, "amount_idr": 2500000 }
-      ]
-    }
-  }
-}
-```
 
 ### `POST /projects/:id/change-requests`
-Menerima permintaan revisi (dari tempelan WA atau Portal Klien) dan memicu Graf 2 (`SCOPE_DRIFT_AUDIT`) hingga berhenti di **HITL Gate 2**.
-- **Request Body:**
+Menerima permintaan revisi (`WHATSAPP_PASTE` atau `CLIENT_PORTAL`) dan memicu Graf 2 (`SCOPE_DRIFT_AUDIT`) hingga berhenti di **HITL Gate 2**.
+
+### `GET /agent-runs/:runId/logs` *(Endpoint Kritis 2 — Live Execution Trace)*
 ```json
 {
-  "source": "WHATSAPP_PASTE",
-  "raw_message": "Mas Raka, sekalian tambahin halaman katalog produk dan integrasi cek ongkir otomatis ya."
-}
-```
-- **Response `200 OK`:**
-```json
-{
-  "change_request_id": "cr-201",
   "agent_run_id": "run-201",
+  "project_id": "proj-001",
+  "workflow_type": "SCOPE_DRIFT_AUDIT",
   "status": "PAUSED_FOR_HITL",
-  "scope_audit": {
-    "verdict": "OUT_OF_SCOPE",
-    "confidence_score": 0.965,
-    "matched_clause_codes": ["SC-01", "SC-02"],
-    "reasoning_summary": "Permintaan katalog produk dinamis dan integrasi ongkir melanggar batasan klausul SC-01 dan SC-02.",
-    "diff_payload": {
-      "agreed_scope": "4 halaman statis (Home, Tentang, Menu, Kontak)",
-      "requested_addition": "Halaman katalog produk + integrasi cek ongkir otomatis"
+  "error_message": null,
+  "started_at": "2026-12-21T09:15:01Z",
+  "completed_at": null,
+  "logs": [
+    {
+      "id": "log-01",
+      "step_order": 1,
+      "step_type": "TOOL_CALL",
+      "tool_name": "fetch_active_clauses_and_quota",
+      "input_payload": { "project_id": "proj-001" },
+      "output_payload": { "active_clauses_count": 3, "remaining_revisions": 1 },
+      "status": "SUCCESS",
+      "latency_ms": 42,
+      "created_at": "2026-12-21T09:15:01Z"
     },
-    "recommended_fee_idr": 2500000,
-    "recommended_extra_days": 4
-  },
-  "approval_task_id": "apr-201"
+    {
+      "id": "log-02",
+      "step_order": 2,
+      "step_type": "DECOMPOSE",
+      "tool_name": "audit_scope_drift",
+      "input_payload": { "raw_message": "Mas Raka, sekalian tambahin halaman katalog..." },
+      "output_payload": { "verdict": "OUT_OF_SCOPE", "confidence_score": 0.965 },
+      "status": "SUCCESS",
+      "latency_ms": 1340,
+      "created_at": "2026-12-21T09:15:03Z"
+    },
+    {
+      "id": "log-03",
+      "step_order": 3,
+      "step_type": "HITL_PAUSE",
+      "tool_name": "gate_2_scope_drift",
+      "input_payload": { "recommended_fee_idr": 2500000, "recommended_extra_days": 4 },
+      "output_payload": { "approval_task_id": "apr-201" },
+      "status": "SUCCESS",
+      "latency_ms": 15,
+      "created_at": "2026-12-21T09:15:03Z"
+    }
+  ]
 }
 ```
 
-### `GET /approvals` & `POST /approvals/:id/decide`
-Mengambil antrean persetujuan dan mengeksekusi keputusan manusia untuk me-*resume* agen.
-- **Request Body (`POST /approvals/:id/decide` — Contoh Gate 2):**
+### `GET /approvals` *(Endpoint Kritis 3 — Antrean Persetujuan HITL)*
+Mendukung filter opsional `?project_id=proj-001&status=PENDING`.
+```json
+{
+  "data": [
+    {
+      "id": "apr-201",
+      "agent_run_id": "run-201",
+      "project_id": "proj-001",
+      "project_title": "Website Company Profile & Menu Kopi",
+      "client_name": "Nadia Kusuma",
+      "gate_type": "GATE_2_SCOPE_DRIFT",
+      "status": "PENDING",
+      "proposed_payload": {
+        "change_request_id": "cr-201",
+        "verdict": "OUT_OF_SCOPE",
+        "confidence_score": 0.965,
+        "matched_clause_codes": ["SC-01", "SC-02"],
+        "reasoning_summary": "Fitur katalog dinamis & ongkir di luar kesepakatan 4 halaman statis.",
+        "diff_payload": {
+          "agreed_scope": "4 halaman statis (Home, Tentang, Menu, Kontak)",
+          "requested_addition": "Halaman katalog produk + integrasi cek ongkir otomatis"
+        },
+        "recommended_fee_idr": 2500000,
+        "recommended_extra_days": 4
+      },
+      "final_payload": null,
+      "decision_note": null,
+      "decided_at": null,
+      "created_at": "2026-12-21T09:15:03Z"
+    }
+  ]
+}
+```
+
+### `POST /approvals/:id/decide`
+- **Request Body (Contoh Gate 2):**
 ```json
 {
   "status": "APPROVED",
@@ -145,17 +269,85 @@ Mengambil antrean persetujuan dan mengeksekusi keputusan manusia untuk me-*resum
 ```
 *(Nilai `human_decision` untuk Gate 2: `"SEND_CHANGE_ORDER"` | `"WAIVE_GOODWILL"` | `"REJECT_POLITELY"`)*
 
-### `GET /agent-runs/:runId/logs`
-Mengambil log langkah eksekusi agen untuk panel *Live Agent Execution Trace*.
-
 ---
 
 ## 4. Pembayaran & Portal Klien (Tanpa Login)
 ### `POST /webhooks/payment` & `POST /invoices/:id/sync`
 Memperbarui status tagihan menjadi `PAID`, menerbitkan `RECEIPT_PDF`, dan memutasi klausul kontrak baru jika `invoice_type === "CHANGE_ORDER"`.
 
-### `GET /portal/:token`
-Mengambil ringkasan proyek, klausul SOW, kuota revisi, daftar *milestone*, dokumen PDF/`.ics`, dan *Payment Link* bagi klien tanpa login.
+### `GET /portal/:token` *(Endpoint Kritis 4 — Portal Klien Magic Link)*
+```json
+{
+  "freelancer": {
+    "full_name": "Raka Pratama",
+    "brand_name": "Raka Studio Digital"
+  },
+  "project": {
+    "id": "proj-001",
+    "title": "Website Company Profile & Menu Kopi",
+    "client_name": "Nadia Kusuma",
+    "client_company": "Kopi Nusantara Sintetis",
+    "status": "ACTIVE",
+    "total_value_idr": 5000000,
+    "max_revisions": 2,
+    "used_revisions": 1,
+    "sow_accepted_at": "2026-12-15T10:30:00Z",
+    "sow_accepted_by": "Nadia Kusuma"
+  },
+  "clauses": [
+    {
+      "clause_code": "SC-01",
+      "clause_type": "IN_SCOPE",
+      "title": "4 Halaman Website Statis",
+      "description": "Home, Tentang Kami, Menu Kopi, dan Kontak",
+      "subtotal_idr": 5000000,
+      "source_type": "INITIAL_SOW"
+    }
+  ],
+  "milestones": [
+    {
+      "id": "ms-01",
+      "sequence_no": 1,
+      "title": "DP & Wireframe",
+      "deliverable_desc": "Desain UI Figma 4 halaman",
+      "due_date": "2026-12-20",
+      "percentage": 50.0,
+      "amount_idr": 2500000,
+      "status": "PAID",
+      "deliverable_url": "[https://figma.com/file/demo-kopi](https://figma.com/file/demo-kopi)",
+      "approved_at": "2026-12-19T14:00:00Z"
+    }
+  ],
+  "invoices": [
+    {
+      "id": "inv-01",
+      "invoice_number": "INV-202612-001",
+      "invoice_type": "DEPOSIT",
+      "amount_idr": 2500000,
+      "status": "PAID",
+      "due_date": "2026-12-17",
+      "payment_link_url": "[https://app.sandbox.midtrans.com/payment-links/demo-001](https://app.sandbox.midtrans.com/payment-links/demo-001)",
+      "paid_at": "2026-12-15T11:00:00Z"
+    }
+  ],
+  "documents": [
+    {
+      "id": "doc-01",
+      "doc_type": "SOW_PDF",
+      "file_name": "SOW_Website_Kopi_Nusantara_v1.pdf",
+      "storage_url": "http://localhost:8000/storage/SOW_Website_Kopi_Nusantara_v1.pdf"
+    }
+  ],
+  "change_requests": [
+    {
+      "id": "cr-201",
+      "raw_message": "Mas Raka, sekalian tambahin halaman katalog & cek ongkir ya.",
+      "status": "AWAITING_HITL",
+      "created_at": "2026-12-21T09:15:00Z"
+    }
+  ]
+}
+```
 
 ### `POST /portal/:token/accept-sow`
 - **Request Body:** `{ "accepted_by": "Nadia Kusuma" }`

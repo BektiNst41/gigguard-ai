@@ -1,0 +1,26 @@
+# Environment Variables & Secrets
+.env
+.env.*
+!.env.example
+
+# Python / Backend
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*.sqlite3
+
+# Node.js / Express / Next.js
+node_modules/
+.next/
+out/
+build/
+
+# File hasil generate lokal saat testing
+backend/storage/*.pdf
+backend/storage/*.ics
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
